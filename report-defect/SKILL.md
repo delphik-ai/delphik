@@ -108,32 +108,29 @@ benchmark: <Open Defect name>
 Body in Markdown.
 ```
 
-For `delphik-ai/open-defect` the body must have these four sections, which match its issue form:
+For `delphik-ai/open-defect` the body uses the sections of its defect report form. Benchmark and What is wrong are required; leave out a section you have nothing for.
 
 ```
 ### Benchmark
-
 <Open Defect name>
-
 ### Tasks
-
 <task ids, one per line, or "whole benchmark">
-
-### Description
-
-<what is wrong, where (file and line, or question id), expected and actual>
-
-### Evidence
-
+### What is wrong
+<what is wrong, expected and actual>
+### Where
+<file and line at a fixed commit, or question id>
+### How to reproduce or evidence
 <commands, run output, links>
+### Upstream link
+<the upstream issue or pull request, if any>
 ```
 
 Then run `node scripts/file.mjs check issue.md`. It flags tokens, keys and passwords: remove them, and tell the user to revoke any real one. It also flags home directory paths, email addresses and private IP addresses: show them to the user (a path inside the task's container is fine). Remove what the scan cannot recognize as well: internal hostnames, links to private repos, names of employers or clients.
 
 ## 6. Choose the target and file
 
-- The benchmark's repo takes issues: file there. If `find.mjs` says Open Defect does not follow that repo, tell the user Open Defect will not pick the issue up from there. If they also want it recorded, offer a second short issue on `delphik-ai/open-defect` whose Evidence section links to the upstream issue.
-- No repo, issues turned off, archived, or blocked: file on `delphik-ai/open-defect` with the four sections above.
+- The benchmark's repo takes issues: file there. If `find.mjs` says Open Defect does not follow that repo, tell the user Open Defect will not pick the issue up from there. If they also want it recorded, offer a second short issue on `delphik-ai/open-defect` whose Upstream link section links to the upstream issue.
+- No repo, issues turned off, archived, or blocked: file on `delphik-ai/open-defect` with the sections above.
 
 Run `node scripts/file.mjs preview issue.md`. It files nothing. Show the user the target repo, the final title and body, and the GitHub account the preview reports, then ask: "File this on <repo> as <login>?"
 

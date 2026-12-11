@@ -14,8 +14,9 @@
 //   ---
 //   Markdown body.
 //
-// For delphik-ai/open-defect the body must contain the issue form's sections, in this order:
-//   ### Benchmark / ### Tasks / ### Description / ### Evidence
+// For delphik-ai/open-defect the body uses the issue form's sections, in this order:
+//   ### Benchmark / ### Tasks / ### What is wrong / ### Where / ### How to reproduce or evidence / ### Upstream link
+// Benchmark and What is wrong are required.
 //
 // Nothing is sent anywhere except by `create`, which runs the user's own `gh` CLI.
 
@@ -27,12 +28,14 @@ import { join } from 'node:path'
 import { OPEN_DEFECT_API, OPEN_DEFECT_REPO, argFlags, ghLogin, ghStatus, issueTracker, trackerText } from './lib.mjs'
 
 // The issue form on delphik-ai/open-defect: template file and field ids (used to prefill the form URL).
-const FORM_TEMPLATE = 'defect.yml'
+const FORM_TEMPLATE = 'report-defect.yml'
 const FORM_FIELDS = [
-  { id: 'benchmark', label: 'Benchmark' },
+  { id: 'benchmark', label: 'Benchmark', required: true },
   { id: 'tasks', label: 'Tasks' },
-  { id: 'description', label: 'Description' },
-  { id: 'evidence', label: 'Evidence' },
+  { id: 'problem', label: 'What is wrong', required: true },
+  { id: 'location', label: 'Where' },
+  { id: 'evidence', label: 'How to reproduce or evidence' },
+  { id: 'upstream', label: 'Upstream link' },
 ]
 const MAX_URL = 8000
 
@@ -134,7 +137,7 @@ const toOpenDefect = repo.toLowerCase() === OPEN_DEFECT_REPO
 const sections = toOpenDefect ? formSections(body) : {}
 if (toOpenDefect) {
   for (const f of FORM_FIELDS) {
-    if (!sections[f.id]) problems.push(`the ${OPEN_DEFECT_REPO} form needs a "### ${f.label}" section with content`)
+    if (f.required && !sections[f.id]) problems.push(`the ${OPEN_DEFECT_REPO} form needs a "### ${f.label}" section with content`)
   }
 }
 const benchmark = meta.benchmark || sections.benchmark?.split(/\s/)[0] || ''

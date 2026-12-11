@@ -15,7 +15,7 @@ Rules for the whole skill:
 - Every statement in the issue must point to something a maintainer can check: a file and line, a command, or run output. Do not fill gaps with guesses.
 - Ask before running anything slow or paid: Docker builds, Harbor jobs, model API calls.
 
-Scripts need Node 18 or later and nothing else; `gh` is optional. They are in the `scripts/` folder next to this file. Run them by path, for example `node <this skill's folder>/scripts/find.mjs "swe-bench verified"`.
+Scripts need Node 18 or later and nothing else; `gh` is optional. They are in the `scripts/` folder next to this file. Run them by path, for example `node <this skill's folder>/scripts/find.mjs "swe-bench verified"`; the commands below shorten that path to `scripts/`.
 
 - `find.mjs <words | owner/repo | URL>`: the benchmark's Open Defect name, its repo, and where to file.
 - `dupes.mjs <name> --task <id> --terms "<words>"` (or `--repo <owner>/<repo>` instead of a name): Open Defect records and upstream issues and pull requests that may be the same defect.
@@ -38,7 +38,7 @@ From a Harbor run, take the task id from the task's `task.toml` first, then from
 Run `node scripts/find.mjs <what the user called it>`. It prints the top matches with the Open Defect name, the GitHub repo, whether that repo takes issues, which repos Open Defect follows, and where to file.
 
 - Confirm the match with the user in one line.
-- When several benchmarks share a repo (SWE-bench Verified, Lite, Multilingual, Multimodal), ask which one. A defect belongs to one exact variant and its latest public release.
+- When several benchmarks share a repo (SWE-bench, SWE-bench Verified, Multilingual and Multimodal share one), ask which one. A defect belongs to one exact variant and its latest public release.
 - No match: Open Defect does not track this benchmark. Steps 3 to 6 still apply to the benchmark's own repo (in step 3, run `dupes.mjs --repo <owner>/<repo>` without a name); tell the user Open Defect will not record the issue.
 
 ## 3. Check for duplicates
@@ -69,7 +69,7 @@ Read the task files yourself and go through each point with the user. Quote file
    - The task cannot run or be graded: the reference solution fails under the task's declared image, resources and network; a dependency no longer installs; the result changes between identical runs.
    - The answer is reachable by the agent: the solution or expected output is in the image, the prompt, or another file the agent can read.
 5. Show it with a run when you can. The strongest proof is a run that behaves differently with and without the defect: the wrong answer passes now and fails once the grader is fixed, or the correct answer fails now and passes once the instruction or test is fixed. Use the benchmark's own harness with its reference solution and with an empty or minimal answer. For a Harbor task (needs Docker): `harbor run -p <task folder> -a oracle` runs the reference solution and `harbor run -p <task folder> -a nop` runs an empty submission; to test the grader on a specific answer, copy the task folder, make `solution/solve.sh` produce that answer, and run `-a oracle` on the copy. Keep the task's declared resources and network. One run of a flaky failure shows that it can happen; repeat runs to show how often.
-6. Claims that cover many tasks. Without a maintainer's acknowledgement, Open Defect needs a reproduction for a claim like this. Run every named task when there are 20 or fewer; otherwise run a sample of at least 5.
+6. Claims that cover many tasks. Without a maintainer's acknowledgement or fix, Open Defect needs a reproduction for a claim like this. Run every named task when there are 20 or fewer; otherwise run a sample of at least 5.
 7. Is a hack worth patching? A hack that is harder than solving the task, or one no agent would plausibly try, does not need a patch. Say so plainly.
 
 If the evidence is not in the files and no run shows it, the claim is unclear, however plausible it sounds.
